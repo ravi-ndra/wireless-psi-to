@@ -1,1 +1,1450 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSI Wireless – Study Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Fira+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e17;
+    --surface: #111624;
+    --card: #161c2e;
+    --border: #1f2d4a;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7cff6b;
+    --accent4: #c77dff;
+    --text: #e2e8f8;
+    --muted: #6b7fa8;
+    --gold: #ffd166;
+    --danger: #ff4d6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fira Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 60px 20px 40px;
+    text-align: center;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,255,107,0.1));
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 18px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 14px;
+  }
+
+  .header-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 560px;
+    margin: 0 auto 30px;
+  }
+
+  .countdown-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, rgba(255,107,53,0.15), rgba(255,107,53,0.05));
+    border: 1px solid rgba(255,107,53,0.4);
+    border-radius: 4px;
+    padding: 12px 24px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .countdown-box .days {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .countdown-box .label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+    background: rgba(11,14,23,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover, .tab-btn.active {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 40px 20px; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+  }
+
+  /* ── SCHEDULE ── */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  @media (max-width: 640px) {
+    .schedule-grid { grid-template-columns: 1fr; }
+  }
+
+  .time-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .time-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .time-block.sleep::before { background: var(--accent4); }
+  .time-block.fitness::before { background: var(--accent3); }
+  .time-block.study::before { background: var(--accent); }
+  .time-block.office::before { background: var(--muted); }
+  .time-block.evening::before { background: var(--accent2); }
+  .time-block.night::before { background: var(--gold); }
+
+  .time-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .time-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .time-detail {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .time-block .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-top: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .tag.new { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .tag.existing { background: rgba(124,255,107,0.15); color: var(--accent3); }
+  .tag.rest { background: rgba(107,127,168,0.15); color: var(--muted); }
+  .tag.optional { background: rgba(255,209,102,0.15); color: var(--gold); }
+
+  /* Week plan table */
+  .week-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 20px;
+  }
+
+  .week-table th {
+    background: var(--surface);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .week-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(31,45,74,0.5);
+    vertical-align: top;
+  }
+
+  .week-table tr:hover td { background: rgba(0,212,255,0.03); }
+
+  .phase-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .phase-1 { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .phase-2 { background: rgba(124,255,107,0.15); color: var(--accent3); }
+  .phase-3 { background: rgba(255,107,53,0.15); color: var(--accent2); }
+  .phase-4 { background: rgba(255,209,102,0.15); color: var(--gold); }
+
+  /* ── TOPICS ── */
+  .topics-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .topic-card:hover { border-color: rgba(0,212,255,0.3); }
+
+  .topic-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    user-select: none;
+  }
+
+  .topic-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 28px;
+    font-weight: 700;
+  }
+
+  .topic-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    flex: 1;
+  }
+
+  .topic-difficulty {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .diff-easy { background: rgba(124,255,107,0.15); color: var(--accent3); }
+  .diff-medium { background: rgba(255,209,102,0.15); color: var(--gold); }
+  .diff-hard { background: rgba(255,77,109,0.15); color: var(--danger); }
+
+  .topic-chevron {
+    color: var(--muted);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+
+  .topic-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .topic-body.open { display: block; }
+  .topic-card.open .topic-chevron { transform: rotate(90deg); }
+
+  .topic-section {
+    margin-top: 16px;
+  }
+
+  .topic-section h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .topic-section p {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .example-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    margin: 12px 0;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .trick-box {
+    background: rgba(255,209,102,0.05);
+    border: 1px solid rgba(255,209,102,0.2);
+    border-left: 3px solid var(--gold);
+    border-radius: 2px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    margin: 12px 0;
+    color: var(--gold);
+    line-height: 1.7;
+  }
+
+  .trick-box strong { font-weight: 700; }
+
+  /* ── TIPS PAGE ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .tip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tip-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, rgba(0,212,255,0.1), transparent);
+    border-radius: 50%;
+  }
+
+  .tip-icon { font-size: 1.8rem; margin-bottom: 12px; }
+  .tip-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .tip-text { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── RESOURCES ── */
+  .resource-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .resource-row:hover { border-color: rgba(0,212,255,0.3); }
+
+  .resource-icon {
+    font-size: 1.5rem;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .resource-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .resource-desc { font-size: 0.85rem; color: var(--muted); }
+
+  .resource-link {
+    margin-top: 6px;
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-family: 'Space Mono', monospace;
+    text-decoration: none;
+  }
+
+  /* Alert */
+  .alert {
+    display: flex;
+    gap: 12px;
+    background: rgba(255,77,109,0.08);
+    border: 1px solid rgba(255,77,109,0.3);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+  }
+
+  .alert-icon { font-size: 1.2rem; }
+
+  /* Progress tracker */
+  .tracker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .tracker-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+  }
+
+  .tracker-item label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+
+  .tracker-item input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent3);
+    cursor: pointer;
+  }
+
+  .tracker-item label.done { text-decoration: line-through; color: var(--muted); }
+
+  /* Utility */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 30px 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section.active { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-badge">Gujarat Police · Wireless PSI Exam 2026</div>
+    <h1>Study Command Center</h1>
+    <p class="header-sub">Your complete preparation hub — schedule, topics explained simply, tricks & resources. Exam date: <strong>7th June 2026</strong></p>
+    <div class="countdown-box">
+      <div>
+        <div class="days" id="daysLeft">–</div>
+        <div class="label">Days Left</div>
+      </div>
+      <div style="color:var(--border)">|</div>
+      <div>
+        <div style="color:var(--text); font-family:'Space Mono',monospace; font-size:0.9rem;">200 MCQs &nbsp;·&nbsp; 3 Hours</div>
+        <div class="label">Part A: 80 marks &nbsp;·&nbsp; Part B: 120 marks</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('schedule')">📅 Schedule</button>
+  <button class="tab-btn" onclick="showTab('partA')">📐 Part A – Aptitude</button>
+  <button class="tab-btn" onclick="showTab('partB')">⚡ Part B – Technical</button>
+  <button class="tab-btn" onclick="showTab('tips')">💡 Tips & Tricks</button>
+  <button class="tab-btn" onclick="showTab('resources')">📚 Resources</button>
+  <button class="tab-btn" onclick="showTab('tracker')">✅ Tracker</button>
+</nav>
+
+<div class="container">
+
+  <!-- ════════════ SCHEDULE ════════════ -->
+  <div class="section active" id="schedule">
+    <div class="section-title">Your Revised Daily Schedule</div>
+    <p class="section-desc">You have roughly <strong>2.5–3 hours of free time</strong> daily — before office and after 9 PM. Here's how to use it without disrupting your health routine.</p>
+
+    <div class="alert">
+      <span class="alert-icon">⚠️</span>
+      <div>You have about <strong>45 days</strong> left and haven't started yet. That is tight but absolutely doable if you're consistent. The key: study <strong>every single day</strong> without skipping, even 30 minutes counts.</div>
+    </div>
+
+    <div class="schedule-grid">
+      <div class="time-block sleep">
+        <div class="time-label">06:30 AM</div>
+        <div class="time-title">Wake Up</div>
+        <div class="time-detail">Same as before. No change needed.</div>
+        <span class="tag rest">Rest</span>
+      </div>
+      <div class="time-block fitness">
+        <div class="time-label">07:00 – 08:15</div>
+        <div class="time-title">Garden Walk + Exercise</div>
+        <div class="time-detail">Keep this. Physical activity improves memory retention — don't cut it.</div>
+        <span class="tag existing">Keep it</span>
+      </div>
+      <div class="time-block study">
+        <div class="time-label">🆕 08:20 – 08:55</div>
+        <div class="time-title">Morning Study Sprint (35 min)</div>
+        <div class="time-detail">After bath, before swimming. Revise yesterday's notes OR read one new concept. Coffee in hand. No phone distraction.</div>
+        <span class="tag new">New habit</span>
+      </div>
+      <div class="time-block fitness">
+        <div class="time-label">09:00 – 10:00</div>
+        <div class="time-title">Swimming</div>
+        <div class="time-detail">Keep it. Mentally repeat key formulas or concepts while swimming (memory palace trick).</div>
+        <span class="tag existing">Keep it</span>
+      </div>
+      <div class="time-block office">
+        <div class="time-label">10:00 AM – 8:00 PM</div>
+        <div class="time-title">Office</div>
+        <div class="time-detail">Lunch break: spend 15–20 min reading one flashcard/topic on your phone (use the resources below).</div>
+        <span class="tag optional">Lunch break hack</span>
+      </div>
+      <div class="time-block evening">
+        <div class="time-label">08:00 – 09:00 PM</div>
+        <div class="time-title">Gym</div>
+        <div class="time-detail">Keep it for health. While on treadmill, listen to YouTube lectures on topics (earphones in).</div>
+        <span class="tag existing">Keep it</span>
+      </div>
+      <div class="time-block night">
+        <div class="time-label">🆕 09:30 – 11:30 PM</div>
+        <div class="time-title">Main Study Block (2 Hours)</div>
+        <div class="time-detail">This is your primary study time. Put your phone on Do Not Disturb. Study for 50 min, take 10 min break, then another 50 min. Drink water. Avoid social media until done.</div>
+        <span class="tag new">Primary block</span>
+      </div>
+      <div class="time-block sleep">
+        <div class="time-label">11:30 PM – 12:00</div>
+        <div class="time-title">Quick Review + Sleep</div>
+        <div class="time-detail">Write 5 key things you learned today in a notebook. Sleep by midnight.</div>
+        <span class="tag new">Retention trick</span>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div class="section-title" style="font-size:1.3rem;">45-Day Phase Plan</div>
+    <p class="section-desc">Don't study randomly — follow phases. Each builds on the previous.</p>
+
+    <table class="week-table">
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Days</th>
+          <th>Focus</th>
+          <th>Goal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="phase-badge phase-1">Phase 1</span></td>
+          <td>Day 1–10</td>
+          <td>Part A: Reasoning + Maths basics<br>Part B: Digital Electronics + Electronics Components</td>
+          <td>Build the foundation. These are closest to your CS background.</td>
+        </tr>
+        <tr>
+          <td><span class="phase-badge phase-2">Phase 2</span></td>
+          <td>Day 11–22</td>
+          <td>Part B: Communication Engg + Computer Networks + Network Security + Web Tech + Android</td>
+          <td>Your strongest zone. Crush the CS topics fast.</td>
+        </tr>
+        <tr>
+          <td><span class="phase-badge phase-3">Phase 3</span></td>
+          <td>Day 23–35</td>
+          <td>Part B: Electronics Networks + Microprocessors + Communication Applications + Current Trends<br>Part A: Constitution + Current Affairs</td>
+          <td>Attack the harder EC topics. Don't skip — they carry marks.</td>
+        </tr>
+        <tr>
+          <td><span class="phase-badge phase-4">Phase 4</span></td>
+          <td>Day 36–45</td>
+          <td>Full revision + Mock tests + Previous year papers</td>
+          <td>Revise everything. Do at least 3 full mock tests. Identify weak spots and fix them.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr class="divider">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:4px; padding:20px; margin-top:8px;">
+      <div class="section-title" style="font-size:1.1rem; margin-bottom:8px;">⚡ Daily Study Priority (2.5 hr block)</div>
+      <p style="font-size:0.9rem; color:var(--muted);">Split your evening + morning study like this every day:</p>
+      <table class="week-table" style="margin-top:12px;">
+        <thead><tr><th>Time</th><th>What to Study</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>0–50 min</td><td>New topic (read + write notes)</td><td>Learn while fresh</td></tr>
+          <tr><td>50–60 min</td><td>Break — walk around, drink water</td><td>Brain consolidates memory</td></tr>
+          <tr><td>60–110 min</td><td>Practice MCQs on today's topic OR revise yesterday's topic</td><td>Active recall &gt; passive reading</td></tr>
+          <tr><td>Morning 35 min</td><td>Revise yesterday's topic — read your notes only</td><td>Spaced repetition</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════ PART A ════════════ -->
+  <div class="section" id="partA">
+    <div class="section-title">Part A – General & Aptitude (80 Marks)</div>
+    <p class="section-desc">80 MCQs. Minimum 40% (32 marks) needed to pass Part A. These 4 topics are more scoring than you think — especially Reasoning and Maths since you're an engineer.</p>
+
+    <div class="topics-grid">
+
+      <!-- Reasoning -->
+      <div class="topic-card" id="tc-r1">
+        <div class="topic-header" onclick="toggleTopic('r1')">
+          <span class="topic-num">A1</span>
+          <span class="topic-name">Reasoning & Data Interpretation</span>
+          <span class="topic-difficulty diff-easy">Easy – 25 marks</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-r1">
+          <div class="topic-section">
+            <h4>What is this?</h4>
+            <p>This tests your logical thinking — not bookish knowledge. Think of it as brain puzzles. As a CS engineer, your logical brain is already trained for this. It's your fastest 25 marks.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Key Sub-topics</h4>
+            <p><strong>Series & Patterns:</strong> Number series like 2, 4, 8, 16, ? — you spot the rule (×2 here) and find the next. Letter series work similarly: A, C, E, G, ? → I (odd alphabets).</p>
+            <p><strong>Analogies:</strong> Doctor : Hospital :: Teacher : ? → School. Find the relationship, apply it.</p>
+            <p><strong>Coding-Decoding:</strong> If CAT = 312, what is BAT? (C=3, A=1, T=2 → reverse alphabetical). These are fun once you see the pattern.</p>
+            <p><strong>Blood Relations:</strong> "A's son's father is B" → A is B. Draw a family tree on paper — never solve in head.</p>
+            <p><strong>Data Interpretation:</strong> A table or bar chart is given, and you answer 3–5 questions from it. Read the graph title carefully. Always calculate before answering.</p>
+          </div>
+          <div class="example-box">
+            Example: Series → 1, 4, 9, 16, 25, ?<br>
+            Pattern: 1², 2², 3², 4², 5² → Answer = 6² = 36
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Shortcut:</strong> For DI questions, always estimate first. If a bar looks roughly half of 200, answer is ~100. Don't waste time calculating exactly until you need to eliminate options.
+          </div>
+        </div>
+      </div>
+
+      <!-- Maths -->
+      <div class="topic-card" id="tc-r2">
+        <div class="topic-header" onclick="toggleTopic('r2')">
+          <span class="topic-num">A2</span>
+          <span class="topic-name">Quantitative Aptitude</span>
+          <span class="topic-difficulty diff-medium">Medium – 25 marks</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-r2">
+          <div class="topic-section">
+            <h4>What is this?</h4>
+            <p>Basic maths — percentages, ratios, profit/loss, simple & compound interest, time-speed-distance, and basic algebra. Nothing beyond Class 10. Since you're an engineer, this is revision, not new learning.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Key Sub-topics</h4>
+            <p><strong>Percentages:</strong> "20% of 350" = 350 × 20/100 = 70. Always convert % to fraction for speed.</p>
+            <p><strong>Ratio & Proportion:</strong> A:B = 3:4, total = 70 → A = 70 × 3/7 = 30, B = 40.</p>
+            <p><strong>Simple Interest (SI):</strong> SI = (P × R × T)/100. Compound Interest (CI) needs the formula CI = P(1+R/100)ⁿ - P. For MCQs, memorise CI for 2 years = SI + (SI of SI for first year).</p>
+            <p><strong>Time–Speed–Distance:</strong> Speed = Distance/Time. If you travel 60 km at 30 km/h → Time = 2 hours. Remember: average speed ≠ average of speeds.</p>
+          </div>
+          <div class="example-box">
+            Profit/Loss trick: If Cost Price = 100, Selling Price = 120 → Profit = 20%<br>
+            If SP = 80 → Loss = 20%<br>
+            Quick: always make CP = 100 in your head.
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Shortcut – % Tricks:</strong><br>
+            25% of X = X/4 &nbsp;|&nbsp; 12.5% of X = X/8 &nbsp;|&nbsp; 33.3% of X = X/3<br>
+            Memorise these and you'll skip calculator steps entirely.
+          </div>
+        </div>
+      </div>
+
+      <!-- Constitution -->
+      <div class="topic-card" id="tc-r3">
+        <div class="topic-header" onclick="toggleTopic('r3')">
+          <span class="topic-num">A3</span>
+          <span class="topic-name">Constitution of India</span>
+          <span class="topic-difficulty diff-medium">Medium – 15 marks</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-r3">
+          <div class="topic-section">
+            <h4>What is this?</h4>
+            <p>India's Constitution is the rulebook of our country — how the government is structured, what rights citizens have, and how laws are made. The exam tests basic facts: article numbers, fundamental rights, directive principles, etc.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Must-Know Articles</h4>
+            <p><strong>Fundamental Rights (Part III, Art 12–35):</strong> Right to Equality (14), Right to Freedom (19), Right against Exploitation (23), Right to Education (21A), Right to Constitutional Remedies (32).</p>
+            <p><strong>Directive Principles (Part IV, Art 36–51):</strong> Not enforceable in court but guidelines for the government — like ensuring equal pay, free legal aid, living wage.</p>
+            <p><strong>Parliament:</strong> Lok Sabha (lower house, max 552 members), Rajya Sabha (upper house, max 250 members). Bills can originate in either house except Money Bills (only Lok Sabha).</p>
+          </div>
+          <div class="example-box">
+            Article 21 = Right to Life & Personal Liberty (most MCQs)<br>
+            Article 370 = Special status of J&K (now revoked – 2019)<br>
+            Article 356 = President's Rule in a state
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Memory trick:</strong> "14-15-16-17-18-19" = Right to Equality articles. Think: "14 to 19 = Equality to Freedom." Write all article numbers in one list and memorize them using a number rhyme system.
+          </div>
+        </div>
+      </div>
+
+      <!-- GK -->
+      <div class="topic-card" id="tc-r4">
+        <div class="topic-header" onclick="toggleTopic('r4')">
+          <span class="topic-num">A4</span>
+          <span class="topic-name">Current Affairs & General Knowledge</span>
+          <span class="topic-difficulty diff-hard">Ongoing – 15 marks</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-r4">
+          <div class="topic-section">
+            <h4>What is this?</h4>
+            <p>News from the last 1–2 years + static GK (capitals, important awards, sports, government schemes, India's firsts). This section is hard to "study" but easy to keep up with daily.</p>
+          </div>
+          <div class="topic-section">
+            <h4>What to Focus On</h4>
+            <p><strong>Gujarat-specific:</strong> Since this is Gujarat Police exam, expect questions on Gujarat CM, Governor, Dams, Wildlife Sanctuaries, folk arts, and state schemes (like Mukhyamantri Mahila Utkarsh Yojana, i-Khedut portal).</p>
+            <p><strong>National:</strong> Defence acquisitions, space missions (ISRO), new railway lines, PM Yojanas, Census data, sports achievements (who won what recently).</p>
+            <p><strong>Static GK:</strong> Capitals of countries, India's borders, important rivers, national parks, books and authors, national symbols.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Strategy:</strong> Don't try to memorise everything. Spend 15 min/day on a GK app (GK Today, Adda247). Focus on Gujarat news + last 6 months of national news. For static GK, use flashcards — one fact per card.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════ PART B ════════════ -->
+  <div class="section" id="partB">
+    <div class="section-title">Part B – Technical (120 Marks)</div>
+    <p class="section-desc">120 MCQs, 40% minimum needed. This is the most important section. Topics 2, 7, 8, 9, 10 are your CS comfort zone. Start there, then do EC topics. Every topic explained like you're hearing it for the first time.</p>
+
+    <div class="topics-grid">
+
+      <!-- Topic 1 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b1')">
+          <span class="topic-num">B1</span>
+          <span class="topic-name">Electronics Components, Devices & Circuits</span>
+          <span class="topic-difficulty diff-hard">Hard – EC core</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b1">
+          <div class="topic-section">
+            <h4>Think of it like this</h4>
+            <p>Electricity is like water flowing through pipes. Components control how that "water" flows. A <strong>Resistor</strong> is a narrow pipe (slows flow), a <strong>Capacitor</strong> is a tank (stores charge briefly), and an <strong>Inductor</strong> is a heavy flywheel (resists changes in flow).</p>
+          </div>
+          <div class="topic-section">
+            <h4>Semiconductors & Diodes</h4>
+            <p>Silicon is a semiconductor — it conducts electricity only sometimes. When you add Phosphorus (extra electrons), it becomes N-type. When you add Boron (missing electrons = holes), it becomes P-type. Join them → PN junction diode. A diode is like a one-way valve — current only flows one way (forward bias). Used in charging circuits to prevent reverse current.</p>
+          </div>
+          <div class="example-box">
+            Diode in forward bias: Anode (+) → Cathode (-) = CONDUCTS<br>
+            Diode in reverse bias: Anode (-) → Cathode (+) = BLOCKED<br>
+            Zener diode: Special diode — works in BOTH directions (used for voltage regulation)
+          </div>
+          <div class="topic-section">
+            <h4>Transistors</h4>
+            <p>A transistor is like a tap controlled by a small signal. A tiny current at the Base controls a large current between Collector and Emitter. Three types: NPN (more common), PNP, and FET (Field Effect Transistor — controlled by voltage, not current). Transistors are the building blocks of all modern electronics — every processor has billions of them.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Memory trick for BJT:</strong> NPN = "Not Pointing iN" (arrow in transistor symbol points OUT). PNP = "Pointing iN Proudly" (arrow points IN). Current direction follows the arrow.
+          </div>
+          <div class="topic-section">
+            <h4>Amplifiers & Oscillators</h4>
+            <p>An amplifier takes a weak signal (your voice in a mic) and makes it stronger (speaker output). An oscillator generates a repeating signal on its own — like the clock signal in your CPU. Key types: Common Emitter amplifier (most gain), Common Collector (voltage follower), Common Base (high freq).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 2 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b2')">
+          <span class="topic-num">B2</span>
+          <span class="topic-name">Digital Electronics & VLSI</span>
+          <span class="topic-difficulty diff-easy">Easy – CS background helps</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b2">
+          <div class="topic-section">
+            <h4>What is this?</h4>
+            <p>Digital electronics works with only two values: 0 and 1 (OFF and ON). Your entire computer — every program, every pixel — is built on this foundation. Since you're a CS engineer, most of this will be familiar.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Binary Number System</h4>
+            <p>We use base-10 (0–9). Computers use base-2 (0 and 1). Binary 1010 = 1×8 + 0×4 + 1×2 + 0×1 = 10 in decimal. Also learn Hexadecimal (base-16: 0–9, A–F) used to write binary compactly. 0xFF = 11111111 in binary = 255 in decimal.</p>
+          </div>
+          <div class="example-box">
+            Convert 13 (decimal) to binary:<br>
+            13 ÷ 2 = 6 R1 → 6 ÷ 2 = 3 R0 → 3 ÷ 2 = 1 R1 → 1 ÷ 2 = 0 R1<br>
+            Read remainders bottom-up → 1101 ✓
+          </div>
+          <div class="topic-section">
+            <h4>Logic Gates</h4>
+            <p>Logic gates are the building blocks of digital circuits. Think of each as a decision-maker: AND gate — output is 1 only if BOTH inputs are 1 (like "both keys needed to open a safe"). OR gate — output is 1 if EITHER input is 1. NOT gate — flips 0 to 1 and vice versa. NAND & NOR are "universal gates" — you can build any other gate using only NAND gates.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Boolean Algebra</h4>
+            <p>Boolean algebra simplifies logic circuits using rules like: A + A = A (OR with itself = itself), A × A̅ = 0 (AND with its complement = 0), De Morgan's Theorem: (A+B)̄ = Ā × B̄ — the complement of OR becomes AND of complements.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Flip-Flops & Counters</h4>
+            <p>A Flip-Flop is a memory element — it stores one bit (0 or 1). It "flips" its output based on inputs. Types: SR, JK, D, T. A Counter is just flip-flops chained together — it counts in binary. A 4-bit counter counts 0 to 15.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ VLSI shortcut:</strong> VLSI = Very Large Scale Integration = cramming millions of transistors on a chip. FPGA = Field Programmable Gate Array (reprogrammable chip). VHDL is the language used to design chips — think of it like C code but for hardware.
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 3 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b3')">
+          <span class="topic-num">B3</span>
+          <span class="topic-name">Electronics Networks, Instruments & Measurements</span>
+          <span class="topic-difficulty diff-medium">Medium – Conceptual</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b3">
+          <div class="topic-section">
+            <h4>Network Theorems (Most Important)</h4>
+            <p><strong>Ohm's Law:</strong> V = IR. Voltage = Current × Resistance. The foundation of all circuits. <strong>Kirchhoff's Current Law (KCL):</strong> Current entering a node = current leaving (water-in = water-out). <strong>Kirchhoff's Voltage Law (KVL):</strong> Sum of voltages in a loop = 0 (what goes up must come down).</p>
+            <p><strong>Thevenin's Theorem:</strong> Any complex circuit seen from two terminals can be simplified into one voltage source (Vth) and one resistor (Rth). Enormously useful for calculations. <strong>Norton's Theorem:</strong> Same but with a current source and parallel resistor.</p>
+          </div>
+          <div class="example-box">
+            Ohm's Law quick check: 12V battery, 4Ω resistor → I = 12/4 = 3A<br>
+            Power = V × I = 12 × 3 = 36 Watts (or P = I²R = 9 × 4 = 36W)
+          </div>
+          <div class="topic-section">
+            <h4>Instruments</h4>
+            <p>An <strong>Oscilloscope</strong> shows voltage waveforms over time on a screen — like an ECG for electrical signals. A <strong>Signal Generator</strong> creates test signals. A <strong>Frequency Counter</strong> measures how many times a signal repeats per second (Hertz). A <strong>Multimeter</strong> measures Voltage, Current, and Resistance (VOM = Volt-Ohm-Meter).</p>
+          </div>
+          <div class="topic-section">
+            <h4>Filters</h4>
+            <p>A filter selects which frequencies pass through. <strong>Low-pass filter:</strong> lets low frequencies through (bass in speakers). <strong>High-pass filter:</strong> lets high frequencies through (treble). <strong>Band-pass filter:</strong> only a specific range (used in radio receivers to tune a station).</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Resonance trick:</strong> At resonance in an LC circuit, frequency f = 1/(2π√LC). Just memorise this formula. In MCQs, if they give L and C, use this. At resonance, impedance is minimum in series circuit and maximum in parallel circuit — opposite!
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 4 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b4')">
+          <span class="topic-num">B4</span>
+          <span class="topic-name">Communication Engineering</span>
+          <span class="topic-difficulty diff-medium">Medium – Very Exam-Heavy</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b4">
+          <div class="topic-section">
+            <h4>What is Communication Engineering?</h4>
+            <p>It's the science of sending information from one place to another through waves. Think of it as everything from your mobile call to police radio communication. The signal (voice, data) is packed onto a carrier wave and sent.</p>
+          </div>
+          <div class="topic-section">
+            <h4>AM, FM, PM</h4>
+            <p><strong>AM (Amplitude Modulation):</strong> The height (amplitude) of the carrier wave changes with the message. Like your hand waving — wave more = louder. Used in AM radio (535–1605 kHz). Cheap but noisy. <strong>FM (Frequency Modulation):</strong> The frequency (how fast the wave repeats) changes with the message. Better quality, less noise. FM radio (88–108 MHz). Police walkie-talkies use FM. <strong>PM (Phase Modulation):</strong> The phase (timing) shifts with the message. Used in digital communications.</p>
+          </div>
+          <div class="example-box">
+            AM bandwidth = 2 × fm (fm = max message frequency)<br>
+            If voice frequency goes up to 4 kHz → AM bandwidth = 8 kHz<br>
+            FM bandwidth (Carson's rule) = 2(Δf + fm) — much wider than AM
+          </div>
+          <div class="topic-section">
+            <h4>Antenna & Wave Propagation</h4>
+            <p>An antenna converts electrical signals to radio waves and back. The best antenna length = λ/4 (quarter wavelength). Waves travel in 3 ways: <strong>Ground wave</strong> (follows earth's surface, AM radio), <strong>Sky wave</strong> (bounces off ionosphere, shortwave radio — used by police for long distance), <strong>Space wave</strong> (line of sight, FM/TV/satellite).</p>
+          </div>
+          <div class="topic-section">
+            <h4>SSB, Multiplexing, Digital Modulation</h4>
+            <p><strong>SSB (Single Sideband):</strong> AM signal has carrier + upper sideband + lower sideband. SSB removes the carrier and one sideband → uses half the bandwidth. Very efficient for voice. <strong>Multiplexing:</strong> Sending multiple signals on one channel. FDM = different frequencies for different users (like different FM stations). TDM = time slots — each user gets the channel for a tiny time turn (like taking turns speaking). <strong>PSK, FSK, QAM:</strong> Digital modulation methods — data encoded in phase/frequency/amplitude shifts.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Exam tip:</strong> Police communication uses VHF (30–300 MHz) and UHF (300–3000 MHz) bands. POLNET (Police Network) uses microwave/satellite links. Remember: Higher frequency = shorter wavelength = more data but shorter range.
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 5 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b5')">
+          <span class="topic-num">B5</span>
+          <span class="topic-name">Communication Applications (Microwave, Fibre, Mobile, TV)</span>
+          <span class="topic-difficulty diff-medium">Medium – Conceptual + Facts</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b5">
+          <div class="topic-section">
+            <h4>Microwave Engineering</h4>
+            <p>Microwaves are high-frequency radio waves (300 MHz – 300 GHz). Used in radar, satellite communication, and point-to-point links (the dishes you see on cell towers). A <strong>Klystron</strong> and <strong>Magnetron</strong> are microwave vacuum tube devices — the magnetron is actually inside your kitchen microwave oven! Semiconductor microwave devices like Gunn diode and IMPATT diode are solid-state alternatives.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Fibre Optic Engineering</h4>
+            <p>Instead of electricity, fibre optics send data as light pulses through a glass/plastic cable. The light bounces inside the cable due to Total Internal Reflection — like a mirror tunnel. Advantages: no electromagnetic interference, very high bandwidth, can go thousands of km. The core (where light travels) has higher refractive index than the cladding (outer layer).</p>
+          </div>
+          <div class="example-box">
+            Refractive index: light bends when moving between materials<br>
+            When light tries to exit from dense→rare medium at steep angle → Total Internal Reflection occurs → light stays inside fibre!
+          </div>
+          <div class="topic-section">
+            <h4>Mobile Communication (GSM, CDMA)</h4>
+            <p><strong>GSM (Global System for Mobile):</strong> Uses TDMA (time division — takes turns). SIM card based. Most of India's older 2G networks. <strong>CDMA:</strong> All users share the same frequency but use unique codes (like everyone speaking different languages in the same room — you only hear yours). <strong>4G LTE:</strong> Uses OFDMA, very high data rates. <strong>5G:</strong> Even higher speed, ultra-low latency, massive IoT support.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Television Engineering</h4>
+            <p>TV signal = video + audio + sync pulses. The frame rate is 25 fps (PAL system, used in India) — your eyes see it as smooth motion. <strong>PAL-D</strong> is India's colour TV standard. Color signals use YUV format (Y=brightness, U/V=color). TV channels occupy 8 MHz bandwidth each.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Quick facts for MCQs:</strong><br>
+            RADAR = Radio Detection And Ranging<br>
+            Satellite at 36,000 km altitude = Geostationary (stays fixed above one spot)<br>
+            GPS uses 24 satellites (minimum 3 needed to locate you = triangulation)<br>
+            India's satellite system = INSAT series (communication), IRS series (remote sensing)
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 6 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b6')">
+          <span class="topic-num">B6</span>
+          <span class="topic-name">Microprocessors & Microcontrollers</span>
+          <span class="topic-difficulty diff-medium">Medium – You know this!</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b6">
+          <div class="topic-section">
+            <h4>Microprocessor vs Microcontroller</h4>
+            <p>A <strong>microprocessor</strong> (like Intel 8085, or modern CPUs) is a brain without a body — it needs external RAM, ROM, keyboard, etc. A <strong>microcontroller</strong> (like 8051, Arduino's ATmega) has everything built-in: CPU + RAM + ROM + I/O ports on one chip. Think of microprocessor = desktop CPU, microcontroller = chip inside your washing machine or TV remote.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Intel 8085 Architecture</h4>
+            <p>The 8085 is an 8-bit microprocessor — processes 8 bits at a time. It has: Accumulator (A) — main working register, General purpose registers (B, C, D, E, H, L), Stack Pointer (SP) — points to top of stack, Program Counter (PC) — points to next instruction. The instruction set includes MOV (copy data), ADD, SUB, MVI (load immediate), JMP (jump to address), CALL (go to subroutine), RET (return). It runs on a clock cycle — faster clock = faster processing.</p>
+          </div>
+          <div class="example-box">
+            Simple 8085 program:<br>
+            MVI A, 05H  ; Load 5 into Accumulator<br>
+            MVI B, 03H  ; Load 3 into register B<br>
+            ADD B       ; A = A + B = 8<br>
+            HLT         ; Stop
+          </div>
+          <div class="topic-section">
+            <h4>8051 Microcontroller</h4>
+            <p>The 8051 is the most popular microcontroller for embedded systems. It has 4KB ROM, 128 bytes RAM, 32 I/O lines, 2 timers, 1 serial port. Assembly language programming for 8051 is similar to 8085 but has extra instructions for bit-level operations. RISC machines (Reduced Instruction Set Computer) use simple, fast instructions — modern ARM processors in your phone are RISC-based.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Memory trick:</strong> RISC = "Really Isn't So Complex" (few, simple instructions). CISC = "Computers Involve Several Complexities" (many, complex instructions like x86). Intel/AMD = CISC, ARM = RISC.
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 7 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b7')">
+          <span class="topic-num">B7</span>
+          <span class="topic-name">Computer Networks</span>
+          <span class="topic-difficulty diff-easy">Easy – Your strongest subject</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b7">
+          <div class="topic-section">
+            <h4>OSI Model (The 7-Layer Cake)</h4>
+            <p>The OSI model describes how data travels from your app to the wire in 7 layers. Think of mailing a letter: you write the letter (Application layer), put it in an envelope (Presentation), address it (Session), choose courier (Transport), route it (Network), deliver to local post (Data Link), physically move it (Physical).</p>
+          </div>
+          <div class="example-box">
+            7 – Application (HTTP, FTP, SMTP, DNS)<br>
+            6 – Presentation (Encryption, Compression)<br>
+            5 – Session (Start/end connections)<br>
+            4 – Transport (TCP/UDP, port numbers)<br>
+            3 – Network (IP addresses, routers)<br>
+            2 – Data Link (MAC addresses, switches)<br>
+            1 – Physical (cables, signals, hubs)<br><br>
+            Mnemonic: "All People Seem To Need Data Processing"
+          </div>
+          <div class="topic-section">
+            <h4>TCP/IP & IP Addressing</h4>
+            <p>TCP (Transmission Control Protocol) is reliable — it checks that all data arrived (like registered post). UDP is fast but unreliable — just sends (like a postcard). IP addresses identify devices: IPv4 is 32-bit (e.g., 192.168.1.1), IPv6 is 128-bit. Subnetting divides a network — Class A (1–126.x.x.x), Class B (128–191.x.x.x), Class C (192–223.x.x.x).</p>
+          </div>
+          <div class="topic-section">
+            <h4>Network Devices</h4>
+            <p><strong>Hub:</strong> broadcasts to all (dumb, old). <strong>Switch:</strong> sends only to the right device using MAC address (smart). <strong>Router:</strong> connects different networks using IP addresses (connects your home to internet). <strong>Bridge:</strong> connects two network segments. <strong>Gateway:</strong> connects networks with different protocols.</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Quick port numbers to memorise:</strong><br>
+            HTTP=80, HTTPS=443, FTP=21, SSH=22, SMTP=25, DNS=53, DHCP=67/68, Telnet=23<br>
+            Exam loves asking port numbers!
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 8 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b8')">
+          <span class="topic-num">B8</span>
+          <span class="topic-name">Essentials of Network Security</span>
+          <span class="topic-difficulty diff-easy">Easy – Logical & relatable</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b8">
+          <div class="topic-section">
+            <h4>Why Security?</h4>
+            <p>Network security protects data from being stolen, altered, or destroyed. Think of it as locks, guards, and CCTV for your digital data. For a Police exam, this topic is especially relevant since police networks (POLNET) need top security.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Encryption</h4>
+            <p><strong>Symmetric encryption:</strong> Same key to lock and unlock. Like a padlock where sender and receiver both have a copy. Fast but risky — if the key is stolen, everything is compromised. Examples: AES, DES, 3DES. <strong>Asymmetric encryption:</strong> Two keys — Public key (anyone can use to lock/encrypt) and Private key (only you use to unlock/decrypt). Like a mailbox — anyone can drop mail in (public slot), but only you open it (private key). Examples: RSA, ECC. Used in HTTPS (the padlock on websites).</p>
+          </div>
+          <div class="example-box">
+            RSA Example (conceptual):<br>
+            Bob's public key → you encrypt message → Bob decodes with his private key<br>
+            Even if someone intercepts the encrypted message, they can't read it without Bob's private key.
+          </div>
+          <div class="topic-section">
+            <h4>System & OS Security</h4>
+            <p>Firewalls block unauthorized traffic (a digital security guard at the gate). Antivirus detects malware. IDS (Intrusion Detection System) alerts when something suspicious happens — like a burglar alarm. Key threats: Virus (attaches to files), Worm (spreads itself), Trojan (disguised as something useful), Ransomware (locks your files, demands payment).</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Shortcut:</strong> CIA Triad = Confidentiality + Integrity + Availability. Every security question ultimately links to one of these. Confidentiality = only authorized see data. Integrity = data isn't tampered. Availability = system works when needed.
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 9 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b9')">
+          <span class="topic-num">B9</span>
+          <span class="topic-name">Web Technology (ASP.NET)</span>
+          <span class="topic-difficulty diff-easy">Easy – CS background helps</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b9">
+          <div class="topic-section">
+            <h4>What is ASP.NET?</h4>
+            <p>ASP.NET is Microsoft's framework for building websites. When you open a website, your browser (client) requests a page from a web server (server). ASP.NET runs on the server side and creates the HTML that's sent to your browser. Classic ASP was the older version; ASP.NET is modern, object-oriented, and much more powerful.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Client–Server Architecture</h4>
+            <p>The <strong>client</strong> (your browser) sends a request. The <strong>server</strong> processes it and sends back a response. Stateless protocol (HTTP) — the server doesn't "remember" you between requests, so web apps use sessions and cookies to maintain state.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Key Concepts for MCQs</h4>
+            <p><strong>IDE:</strong> Integrated Development Environment. Visual Studio is the IDE for ASP.NET — it has a code editor + debugger + designer all in one. <strong>Web controls:</strong> ASP.NET uses controls like TextBox, Button, Label that auto-generate HTML. <strong>Code-behind:</strong> The C# or VB logic file separate from the ASPX HTML file. <strong>Web.config:</strong> Configuration file for the app (database connection strings, security settings).</p>
+          </div>
+          <div class="example-box">
+            ASP.NET vs Classic ASP:<br>
+            Classic ASP → interpreted, VBScript only, slow<br>
+            ASP.NET → compiled, multiple languages (C#/VB.NET), fast, OOP-based
+          </div>
+          <div class="trick-box">
+            <strong>⚡ For MCQs:</strong> Focus on differences between ASP and ASP.NET, the client-server model, what an IDE does, and what Web.config is for. You won't be asked to write code — just know concepts.
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 10 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b10')">
+          <span class="topic-num">B10</span>
+          <span class="topic-name">Android Application Development</span>
+          <span class="topic-difficulty diff-easy">Easy – Very relatable</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b10">
+          <div class="topic-section">
+            <h4>Android Architecture</h4>
+            <p>Android is built on a Linux kernel. On top of that are hardware abstraction layers, then Android Runtime (ART), then the Application Framework, and finally your apps at the top. Think of it as a building: Linux is the foundation, Android Runtime is the structure, and your Instagram app is furniture inside.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Key Android Concepts</h4>
+            <p><strong>Activity:</strong> A single screen in an app — like one page. An app has multiple Activities. <strong>Intent:</strong> A message to start an Activity or Service — like an instruction slip passed between rooms. <strong>Service:</strong> Runs in the background (music player continues when you switch apps). <strong>BroadcastReceiver:</strong> Listens for system events (battery low, incoming SMS). <strong>ContentProvider:</strong> Shares data between apps (Contacts app shares your contacts with other apps).</p>
+          </div>
+          <div class="topic-section">
+            <h4>UI Elements</h4>
+            <p><strong>Toast:</strong> A small popup message that disappears automatically (e.g., "Message sent!"). <strong>Dialog:</strong> A popup that requires user action (e.g., "Delete? Yes/No"). <strong>ListView/RecyclerView:</strong> Shows a scrollable list (your WhatsApp chat list). <strong>Adapter:</strong> Connects data to the list view (like a waiter bringing food from kitchen to table). <strong>SQLite:</strong> Android's built-in lightweight database.</p>
+          </div>
+          <div class="example-box">
+            Android App Components (4 core):<br>
+            1. Activity – UI screen<br>
+            2. Service – Background work<br>
+            3. BroadcastReceiver – System events<br>
+            4. ContentProvider – Data sharing<br>
+            (Tip: MCQ loves asking how many components!)
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Activity Lifecycle (very common MCQ):</strong><br>
+            onCreate → onStart → onResume → (Running) → onPause → onStop → onDestroy<br>
+            Memory trick: "Create Start Resume Pause Stop Destroy" = CS Runs Pretty Smoothly Definitely
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic 11 -->
+      <div class="topic-card">
+        <div class="topic-header" onclick="toggleTopic('b11')">
+          <span class="topic-num">B11</span>
+          <span class="topic-name">Current Trends (4G LTE, POLNET, Surveillance)</span>
+          <span class="topic-difficulty diff-easy">Easy – Facts & awareness</span>
+          <span class="topic-chevron">›</span>
+        </div>
+        <div class="topic-body" id="tb-b11">
+          <div class="topic-section">
+            <h4>4G LTE</h4>
+            <p>LTE (Long Term Evolution) is the standard for 4G mobile networks. Speeds: 100 Mbps (mobile) to 1 Gbps (stationary). It uses OFDMA (Orthogonal Frequency Division Multiple Access) — a smarter version of the frequency division we saw in multiplexing. 5G is the next generation — uses millimeter waves, massive MIMO antennas, and can reach 10–20 Gbps.</p>
+          </div>
+          <div class="topic-section">
+            <h4>POLNET (Very Exam-Relevant!)</h4>
+            <p>POLNET is India's dedicated police communication network. It provides secure voice and data communication for law enforcement across states. It uses microwave, satellite, and fibre links. Think of it as a private internet just for police — secure, encrypted, and not accessible to the public. Gujarat Police uses POLNET for coordination and surveillance.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Disaster Management Communication</h4>
+            <p>During disasters (earthquakes, floods), regular networks fail. Disaster communication uses satellite phones, VSAT (Very Small Aperture Terminal) terminals, HF radio (shortwave — travels very far), and TETRA (Trunked Radio system). NDMA (National Disaster Management Authority) coordinates these systems in India.</p>
+          </div>
+          <div class="topic-section">
+            <h4>Real-Time Surveillance</h4>
+            <p>CCTV + AI = Smart surveillance. IP cameras stream video over the network. ANPR (Automatic Number Plate Recognition) reads car plates automatically. Facial recognition compares faces to databases. These systems are increasingly used by Gujarat Police (Safe City Project).</p>
+          </div>
+          <div class="trick-box">
+            <strong>⚡ Key terms to memorise:</strong><br>
+            IoT = Internet of Things (devices connected to internet — smart meters, cameras)<br>
+            Cloud Computing = storing/processing data on remote servers (AWS, Azure)<br>
+            AI/ML = Artificial Intelligence / Machine Learning (used in facial recognition, traffic analysis)<br>
+            Blockchain = tamper-proof digital ledger (used in secure evidence management)
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════ TIPS ════════════ -->
+  <div class="section" id="tips">
+    <div class="section-title">Exam Tips, Tricks & Study Hacks</div>
+    <p class="section-desc">Curated strategies specifically for MCQ-based technical government exams — tested and effective.</p>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">🎯</div>
+        <div class="tip-title">Negative Marking Strategy</div>
+        <p class="tip-text">Every wrong answer = -0.25. If you can eliminate 2 out of 4 options, guess — the math favours you (2 options, 50% chance = expected gain +0.25). If you can only eliminate 1, skip it (or mark E). Never leave it blank — blank also gets -0.25!</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔄</div>
+        <div class="tip-title">Spaced Repetition</div>
+        <p class="tip-text">Read a topic today → review tomorrow → review after 3 days → review after 7 days. Each review takes less time but sticks much longer. Use a notebook: write key points by hand — writing encodes memory better than reading.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📱</div>
+        <div class="tip-title">Phone Time = Study Time</div>
+        <p class="tip-text">Replace 30 min of Instagram with a GK quiz app. During commute, listen to YouTube lectures (Electronics For You channel, Neso Academy for networking). At gym on treadmill — headphones + lecture. Dead time = hidden study time.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📝</div>
+        <div class="tip-title">The 5-Point Nightly Journal</div>
+        <p class="tip-text">Before sleeping, write exactly 5 things you learned today. Not paragraphs — just key facts. This forces recall (much stronger than re-reading). After 45 days you'll have 225 key facts ready to revise the night before the exam.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🏊</div>
+        <div class="tip-title">Memory Palace in the Pool</div>
+        <p class="tip-text">While swimming laps, mentally rehearse one concept per lap. Lap 1 = OSI layers (7→1). Lap 2 = Transistor types. Lap 3 = Fundamental Rights articles. By lap 20, you've reviewed 20 facts without opening a book.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">⚡</div>
+        <div class="tip-title">50/10 Pomodoro Method</div>
+        <p class="tip-text">Study for 50 minutes with no distractions (phone in another room, on DND). Take a 10-minute break — walk, drink water, stretch. Your brain consolidates learning during breaks. Two such cycles = your full 2-hour evening session.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🃏</div>
+        <div class="tip-title">Flashcard Formula for EC</div>
+        <p class="tip-text">For EC formulas (resonance, bandwidth, SI, etc.) — write the formula on one side, example application on the other. Review flashcards during office lunch break. Apps like Anki auto-schedule reviews based on how well you remember.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📊</div>
+        <div class="tip-title">Previous Year Papers = Gold</div>
+        <p class="tip-text">Do at least 2 previous year papers (2021–2023 available in the Testbook app and M.K. Maheshwari book). Notice which topics repeat every year — those are your priority. Repeated questions = guaranteed marks.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🎮</div>
+        <div class="tip-title">Gamify Your Progress</div>
+        <p class="tip-text">Set a target: "I will complete 20 MCQs on Digital Electronics before sleeping tonight." Treat it like a daily quest. Reward yourself (your favourite snack, 15 min of YouTube) only after completing the daily quota. This makes studying feel less like a chore.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div class="section-title" style="font-size:1.3rem; margin-bottom:16px;">📐 Exam Day Strategy</div>
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:4px; padding:20px;">
+      <p style="margin-bottom:12px;"><strong>First 5 minutes:</strong> Scan the entire paper quickly. Mark questions you're confident about (circle them). Mark risky ones separately.</p>
+      <p style="margin-bottom:12px;"><strong>First pass (60–70 min):</strong> Answer all the easy/confident ones first. Skip the hard ones. Don't spend more than 60–70 seconds on any question in the first pass.</p>
+      <p style="margin-bottom:12px;"><strong>Second pass (40–50 min):</strong> Return to the skipped questions. Now use elimination. If you can rule out 2 options → attempt it.</p>
+      <p style="margin-bottom:12px;"><strong>Last 10–15 min:</strong> Review your answers. Check you marked E for intentionally skipped questions (blank = -0.25 just like wrong).</p>
+      <p><strong>Remember:</strong> Part A and Part B both need 40% separately. Don't neglect Part A even if you love the technical stuff — 40% of 80 = 32 marks needed there.</p>
+    </div>
+  </div>
+
+  <!-- ════════════ RESOURCES ════════════ -->
+  <div class="section" id="resources">
+    <div class="section-title">Best Free Resources</div>
+    <p class="section-desc">Everything you need is free and available online. Here's where to find it — prioritised for maximum ROI.</p>
+
+    <div class="resource-row">
+      <div class="resource-icon">📺</div>
+      <div>
+        <div class="resource-name">YouTube – Neso Academy</div>
+        <div class="resource-desc">Best for: Computer Networks, Digital Electronics, Electronics. Videos are clear, simple, exam-oriented. Watch at 1.5x speed. Start with their "Computer Networks" playlist — directly matches your syllabus.</div>
+        <a class="resource-link" href="https://youtube.com/@nesoacademy" target="_blank">→ youtube.com/@nesoacademy</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">📺</div>
+      <div>
+        <div class="resource-name">YouTube – Electronics For You (EFY)</div>
+        <div class="resource-desc">Best for: Communication Engineering, Microwave, Fibre Optics, Semiconductors. Excellent Indian channel covering exactly this syllabus. Search "EFY modulation" or "EFY amplifiers".</div>
+        <a class="resource-link" href="https://youtube.com/@efy_india" target="_blank">→ YouTube: Electronics For You</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">📺</div>
+      <div>
+        <div class="resource-name">YouTube – Wireless PSI Gujarat specific</div>
+        <div class="resource-desc">Search "Wireless PSI Gujarat 2026" on YouTube. There's a dedicated playlist covering each syllabus topic in Gujarati/Hindi, with exam-oriented shortcuts. Perfect for gym time listening.</div>
+        <a class="resource-link" href="https://www.youtube.com/results?search_query=wireless+psi+gujarat+2026" target="_blank">→ Search on YouTube</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">📱</div>
+      <div>
+        <div class="resource-name">Testbook App</div>
+        <div class="resource-desc">Best for: Mock tests, Previous Year Papers, MCQ practice. Has Gujarat PSI specific tests. Free tier gives access to many tests. Install it and do at least 1 test/week. The analytics show your weak areas automatically.</div>
+        <a class="resource-link" href="https://testbook.com/gujarat-psi-technical-operator" target="_blank">→ testbook.com (Gujarat PSI section)</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">📱</div>
+      <div>
+        <div class="resource-name">Anki – Flashcard App</div>
+        <div class="resource-desc">Best for: Memorising formulas, article numbers, port numbers, key facts. Free on Android/PC. Create one card per fact. The algorithm automatically shows you cards you're forgetting. 20 min/day on Anki = powerful retention.</div>
+        <a class="resource-link" href="https://play.google.com/store/apps/details?id=com.ichi2.anki" target="_blank">→ Download on Play Store</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">📚</div>
+      <div>
+        <div class="resource-name">Book: M.K. Maheshwari – Wireless PSI MCQ Book (3500+ MCQs)</div>
+        <div class="resource-desc">The most focused book for this exact exam. 3500+ MCQs, previous year papers (2021–23). Available on Amazon India (~₹300–400). Buy this — it's worth it. Solve 20–30 MCQs every night from this after studying the theory.</div>
+        <a class="resource-link" href="https://www.amazon.in/s?k=wireless+psi+gujarat+maheshwari" target="_blank">→ Amazon India</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">🌐</div>
+      <div>
+        <div class="resource-name">GK Today (Daily Current Affairs)</div>
+        <div class="resource-desc">Best for: Daily current affairs, Gujarat-specific news, government schemes. Read the daily 1-pager every morning. Takes 5 minutes. Subscribe to their monthly PDF for Gujarat.</div>
+        <a class="resource-link" href="https://www.gktoday.in" target="_blank">→ gktoday.in</a>
+      </div>
+    </div>
+    <div class="resource-row">
+      <div class="resource-icon">🌐</div>
+      <div>
+        <div class="resource-name">GeeksForGeeks – Computer Networks</div>
+        <div class="resource-desc">Best for: Quick concept revision on OS, Networks, Security topics. Their "Computer Network" section covers every topic in your Part B syllabus (topics 7, 8, 9) concisely with examples. Great for lunch-break reading on phone.</div>
+        <a class="resource-link" href="https://www.geeksforgeeks.org/computer-network-tutorials/" target="_blank">→ geeksforgeeks.org</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ TRACKER ════════════ -->
+  <div class="section" id="tracker">
+    <div class="section-title">Topic Progress Tracker</div>
+    <p class="section-desc">Check off each topic as you complete it. Your own accountability system.</p>
+    <p id="tracker-count" style="color:var(--accent); font-family:'Space Mono',monospace; font-size:0.9rem; margin-bottom:16px;">0 / 15 topics completed</p>
+    <div class="tracker-grid" id="trackerGrid">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div style="text-align:center; padding:30px; color:var(--muted); font-family:'Space Mono',monospace; font-size:11px; border-top:1px solid var(--border); margin-top:40px;">
+  Gujarat Police Wireless PSI 2026 · Study Command Center · Built for your success
+</div>
+
+<script>
+  // ── Countdown ──
+  function updateCountdown() {
+    const exam = new Date('2026-06-07');
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const diff = Math.ceil((exam - today) / (1000*60*60*24));
+    document.getElementById('daysLeft').textContent = diff > 0 ? diff : 'Today!';
+  }
+  updateCountdown();
+
+  // ── Tab switching ──
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ── Topic accordion ──
+  function toggleTopic(id) {
+    const body = document.getElementById('tb-' + id);
+    const card = body.closest('.topic-card');
+    const isOpen = body.classList.contains('open');
+    // close all
+    document.querySelectorAll('.topic-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('open'));
+    if (!isOpen) {
+      body.classList.add('open');
+      card.classList.add('open');
+    }
+  }
+
+  // ── Tracker ──
+  const topics = [
+    'A1 – Reasoning & Data Interpretation',
+    'A2 – Quantitative Aptitude',
+    'A3 – Constitution of India',
+    'A4 – Current Affairs & GK',
+    'B1 – Electronics Components & Circuits',
+    'B2 – Digital Electronics & VLSI',
+    'B3 – Electronics Networks & Instruments',
+    'B4 – Communication Engineering',
+    'B5 – Communication Applications',
+    'B6 – Microprocessors & Microcontrollers',
+    'B7 – Computer Networks',
+    'B8 – Network Security',
+    'B9 – Web Technology (ASP.NET)',
+    'B10 – Android App Development',
+    'B11 – Current Trends & POLNET',
+  ];
+
+  const grid = document.getElementById('trackerGrid');
+  const saved = JSON.parse(localStorage.getItem('psi_tracker') || '{}');
+
+  function updateCount() {
+    const checked = document.querySelectorAll('.tracker-item input:checked').length;
+    document.getElementById('tracker-count').textContent = checked + ' / ' + topics.length + ' topics completed';
+  }
+
+  topics.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'tracker-item';
+    const id = 'track_' + i;
+    const checked = saved[id] ? 'checked' : '';
+    div.innerHTML = `<label class="${saved[id] ? 'done' : ''}"><input type="checkbox" id="${id}" ${checked} onchange="saveTracker(this)"> ${t}</label>`;
+    grid.appendChild(div);
+  });
+
+  updateCount();
+
+  function saveTracker(el) {
+    const s = JSON.parse(localStorage.getItem('psi_tracker') || '{}');
+    s[el.id] = el.checked;
+    localStorage.setItem('psi_tracker', JSON.stringify(s));
+    const lbl = el.parentElement;
+    lbl.className = el.checked ? 'done' : '';
+    updateCount();
+  }
+</script>
+</body>
+</html>
